@@ -1,0 +1,133 @@
+name: Paper trading (real prices, no real orders)
+
+# One simulated paper cycle every 15 minutes on Hyperliquid public data.
+# Starting paper equity: $100 (only used when no saved account exists, or on a manual reset).
+# State + activity log + static dashboard are published to the `paper-state` branch.
+# There are NO exchange credentials, NO wallet keys and NO live-order code paths in this workflow.
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      reset:
+        description: "Reset the GitHub paper account to starting equity before this cycle"
+        required: false
+        default: false
+        type: boolean
+      starting_equity:
+        description: "Starting paper equity (used on first run or with reset)"
+        required: false
+        default: "100"
+        type: string
+
+concurrency:
+  # Never let two cycles (scheduled + manual, or overlapping delayed schedules) race on state.
+  group: quantdesk-paper
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  paper-cycle:
+    name: Paper cycle (simulated only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Restore paper state from paper-state branch
+        run: |
+          set -euo pipefail
+          mkdir -p runtime
+          if git ls-remote --exit-code --heads origin paper-state >/dev/null 2>&1; then
+            git fetch --depth=1 origin paper-state
+            for f in paper_state.json paper_activity.jsonl engine_state.json; do
+              if git cat-file -e "FETCH_HEAD:state/$f" 2>/dev/null; then
+                git show "FETCH_HEAD:state/$f" > "runtime/$f"
+              fi
+            done
+            echo "Restored paper state from paper-state branch."
+          else
+            echo "No paper-state branch yet; a fresh paper account will be created."
+          fi
+
+      - name: Run one paper cycle
+        id: cycle
+        env:
+          STARTING_EQUITY: ${{ inputs.starting_equity || '100' }}
+          RESET_ACCOUNT: ${{ inputs.reset || 'false' }}
+        run: |
+          set -euo pipefail
+          args=(--network mainnet --state-dir runtime --starting-equity "$STARTING_EQUITY" --activity-max 8000)
+          if [ "$RESET_ACCOUNT" = "true" ]; then args+=(--reset); fi
+          python -m quantdesk.cli paper-cycle "${args[@]}"
+
+      - name: Publish state and dashboard to paper-state branch
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          REMOTE="https://x-access-token:${GITHUB_TOKEN}@github.com/${REPO}.git"
+          rm -rf /tmp/paper-state
+          if git ls-remote --exit-code --heads "$REMOTE" paper-state >/dev/null 2>&1; then
+            git clone --depth 1 --branch paper-state "$REMOTE" /tmp/paper-state
+          else
+            mkdir -p /tmp/paper-state
+            git -C /tmp/paper-state init -b paper-state
+            git -C /tmp/paper-state remote add origin "$REMOTE"
+          fi
+          mkdir -p /tmp/paper-state/state
+          for f in paper_state.json paper_activity.jsonl engine_state.json; do
+            if [ -f "runtime/$f" ]; then cp "runtime/$f" "/tmp/paper-state/state/$f"; fi
+          done
+          python -m quantdesk.cli static-report \
+            --state-dir runtime \
+            --out /tmp/paper-state/index.html \
+            --json-out /tmp/paper-state/state/paper_status.json \
+            --repo "$REPO" \
+            --run-url "$RUN_URL"
+          cd /tmp/paper-state
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No state changes to publish."
+          else
+            git commit -m "paper state $(date -u +%Y-%m-%dT%H:%M:%SZ) [skip ci]"
+            git push origin paper-state
+          fi
+
+      - name: Write workflow summary
+        if: always()
+        env:
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          python -m quantdesk.cli static-report \
+            --state-dir runtime \
+            --out /tmp/summary-preview.html \
+            --repo "$REPO" \
+            --run-url "$RUN_URL" \
+            --summary-out "$GITHUB_STEP_SUMMARY" >/dev/null
+
+      - name: Mark run failed if the paper cycle failed
+        if: steps.cycle.outcome == 'failure'
+        run: |
+          echo "The paper cycle failed. The error is logged in state/paper_activity.jsonl on the paper-state branch and on the static dashboard."
+          exit 1

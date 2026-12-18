@@ -1,0 +1,24 @@
+# Python / test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local environment and editor files
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+.vscode/
+.idea/
+*.tmp
+*.log
+
+# Local paper runtime state (persisted locally; GitHub Actions keeps its own state on the paper-state branch)
+runtime/
+
+# Static report build output (published to the paper-state branch only)
+site/
+
+# Unused reference screenshots from the earlier app
+snaplytics.io_photo_*.jpg

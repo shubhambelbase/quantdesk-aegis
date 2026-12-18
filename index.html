@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="QuantDesk Aegis — an evidence-first BTC perpetual trading system with real-data backtests, Hyperliquid paper trading, and gated live execution." />
+  <title>QuantDesk Aegis — BTC Perp Research &amp; Paper Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#overview" data-goto="overview" aria-label="QuantDesk Aegis home">
+        <span class="brand-mark" aria-hidden="true">QD</span>
+        <span class="brand-copy">
+          <span class="brand-name">QuantDesk <em>Aegis</em></span>
+          <span class="brand-sub">BTC perpetual system · Hyperliquid public data · local paper engine</span>
+        </span>
+      </a>
+      <div class="top-status">
+        <span class="pill pill-paper"><span class="dot" aria-hidden="true"></span>Paper only</span>
+        <span class="pill pill-muted" id="conn-pill" role="status">Connecting…</span>
+      </div>
+    </div>
+    <div class="ticker" id="ticker" aria-label="Live market snapshot">
+      <span class="ticker-loading">Loading Hyperliquid market snapshot…</span>
+    </div>
+  </header>
+
+  <main id="main" class="shell">
+    <div class="issue-line">
+      <span class="kicker">Research note · <span id="issue-date">—</span></span>
+      <span class="issue-meta">Backtests are hypotheses. No profit is promised. <button type="button" class="link-btn" data-goto="live">Read the risk notes</button></span>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+      <button type="button" class="tab-btn is-active" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-tab="overview">Overview</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-performance" aria-controls="panel-performance" aria-selected="false" tabindex="-1" data-tab="performance">Performance</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-strategy" aria-controls="panel-strategy" aria-selected="false" tabindex="-1" data-tab="strategy">Strategy &amp; Signal</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-paper" aria-controls="panel-paper" aria-selected="false" tabindex="-1" data-tab="paper">Paper Desk</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-live" aria-controls="panel-live" aria-selected="false" tabindex="-1" data-tab="live">Live &amp; Risk</button>
+    </nav>
+
+    <div id="global-alert" class="alert" role="alert" hidden></div>
+
+    <!-- ============================== OVERVIEW ============================== -->
+    <section id="panel-overview" class="panel" role="tabpanel" aria-labelledby="tab-overview" data-panel="overview">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="kicker">The $10 → $100 question</p>
+          <h1 class="hero-title" id="hero-title">A slower, more honest path to <span class="hl">ten times</span>.</h1>
+          <p class="hero-lede" id="hero-lede">Loading the evidence…</p>
+          <div class="hero-facts" id="hero-facts"></div>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" data-goto="performance">Read the evidence</button>
+            <button type="button" class="btn btn-ghost" data-goto="strategy">See the live signal</button>
+          </div>
+        </div>
+        <aside class="stance-card" id="stance-card" aria-label="Current actionable signal">
+          <div class="stance-loading">Loading current signal…</div>
+        </aside>
+      </div>
+
+      <div class="stat-strip" id="overview-stats" aria-label="Headline backtest statistics"></div>
+
+      <div class="grid grid-equity-side">
+        <article class="card chart-card">
+          <header class="card-head">
+            <div>
+              <p class="kicker">Real Binance USD-M BTCUSDT data · 2020–2026</p>
+              <h2 class="card-title">$10, compounded through fees, slippage &amp; real funding</h2>
+            </div>
+            <div class="chart-legend" id="overview-legend"></div>
+          </header>
+          <div id="overview-equity" class="chart"></div>
+          <p class="fine">Log scale. Canonical = continuous sizing. “$10-min model” enforces a $10 minimum order; its slightly higher ending value comes from skipping early whipsaws — path luck, not extra edge.</p>
+        </article>
+
+        <aside class="card truth-card">
+          <p class="kicker">What the data actually says</p>
+          <h2 class="card-title">The edge is conditional. So is the target.</h2>
+          <ul class="truth-list" id="truth-list"></ul>
+        </aside>
+      </div>
+
+      <div class="grid grid-3" id="overview-pillars"></div>
+    </section>
+
+    <!-- ============================== PERFORMANCE ============================== -->
+    <section id="panel-performance" class="panel" role="tabpanel" aria-labelledby="tab-performance" data-panel="performance" hidden>
+      <header class="section-head">
+        <div>
+          <p class="kicker">Walk-forward evidence</p>
+          <h2 class="section-title">Performance, with the ugly parts included</h2>
+          <p class="section-lede">Hourly execution on Binance USD-M BTCUSDT data. Signals use completed UTC daily closes; trades happen at the next 00:00 UTC open. Costs: 0.045% taker fee + 0.02% modeled slippage per side, and real historical funding charged on notional.</p>
+        </div>
+      </header>
+
+      <div class="kpi-grid" id="perf-kpis"></div>
+
+      <article class="card chart-card">
+        <header class="card-head">
+          <div>
+            <p class="kicker">Growth of $10 · log scale</p>
+            <h3 class="card-title">Strategy vs. simply holding BTC</h3>
+          </div>
+          <div class="segmented" role="group" aria-label="Series to display">
+            <button type="button" class="seg-btn is-active" data-series="canonical" aria-pressed="true">Canonical</button>
+            <button type="button" class="seg-btn is-active" data-series="constrained" aria-pressed="true">$10-min model</button>
+            <button type="button" class="seg-btn is-active" data-series="benchmark" aria-pressed="true">Buy &amp; hold</button>
+          </div>
+        </header>
+        <div id="perf-equity" class="chart"></div>
+        <p class="fine" id="perf-equity-note"></p>
+      </article>
+
+      <div class="grid grid-2">
+        <article class="card chart-card">
+          <header class="card-head">
+            <div>
+              <p class="kicker">Underwater curve</p>
+              <h3 class="card-title">Canonical drawdown from peak</h3>
+            </div>
+          </header>
+          <div id="perf-drawdown" class="chart"></div>
+        </article>
+        <article class="card">
+          <header class="card-head">
+            <div>
+              <p class="kicker">Calendar years</p>
+              <h3 class="card-title">No straight line upward</h3>
+            </div>
+          </header>
+          <div id="perf-yearly" class="yearly"></div>
+          <p class="fine">2025 was a losing year (−11.5% canonical) and the 2025–2026 out-of-sample window returned only about 1.27×. Most of the headline multiple was earned in 2023–2024.</p>
+        </article>
+      </div>
+
+      <div class="grid grid-2">
+        <article class="card">
+          <header class="card-head">
+            <div>
+              <p class="kicker">Train / validation / out-of-sample</p>
+              <h3 class="card-title">Where the return came from</h3>
+            </div>
+          </header>
+          <div class="table-wrap" id="perf-subperiods"></div>
+        </article>
+        <article class="card">
+          <header class="card-head">
+            <div>
+              <p class="kicker">Block-bootstrap illustration</p>
+              <h3 class="card-title">Odds of $10 → $100, if the future repeats</h3>
+            </div>
+          </header>
+          <div class="table-wrap" id="perf-mc"></div>
+          <p class="fine" id="perf-mc-note"></p>
+        </article>
+      </div>
+
+      <div class="grid grid-2">
+        <article class="card">
+          <header class="card-head">
+            <div>
+              <p class="kicker">What if fees are worse?</p>
+              <h3 class="card-title">Cost stress test</h3>
+            </div>
+          </header>
+          <div class="table-wrap" id="perf-costs"></div>
+        </article>
+        <article class="card">
+          <header class="card-head">
+            <div>
+              <p class="kicker">Is it one lucky setting?</p>
+              <h3 class="card-title">Parameter sensitivity</h3>
+            </div>
+          </header>
+          <div class="table-wrap scroll-y" id="perf-sensitivity"></div>
+        </article>
+      </div>
+
+      <p class="fine" id="perf-provenance"></p>
+    </section>
+
+    <!-- ============================== STRATEGY ============================== -->
+    <section id="panel-strategy" class="panel" role="tabpanel" aria-labelledby="tab-strategy" data-panel="strategy" hidden>
+      <header class="section-head">
+        <div>
+          <p class="kicker">Aegis v1 · daily regime + funding gate</p>
+          <h2 class="section-title">Rule-based, fully specified, no black box</h2>
+          <p class="section-lede">Long BTC when trend and momentum agree. A half-sized tactical short is allowed only when a downtrend coincides with crowded-long funding. Otherwise the system stays flat and preserves capital.</p>
+        </div>
+      </header>
+
+      <div class="grid grid-signal">
+        <article class="card signal-detail" id="sig-detail"></article>
+        <article class="card chart-card">
+          <header class="card-head">
+            <div>
+              <p class="kicker">Last 180 completed UTC daily candles</p>
+              <h3 class="card-title">Price vs. the rules</h3>
+            </div>
+            <div class="chart-legend" id="sig-price-legend"></div>
+          </header>
+          <div id="sig-price-chart" class="chart"></div>
+          <div id="sig-funding-chart" class="chart chart-small"></div>
+          <p class="fine">Computed from the same feature pipeline as the backtest. The lower chart shows the 7-day funding percentile; the dashed line is the 80% short gate.</p>
+        </article>
+      </div>
+
+      <div class="grid grid-2">
+        <article class="card">
+          <header class="card-head">
+            <div>
+              <p class="kicker">The complete rule set</p>
+              <h3 class="card-title">How the system decides</h3>
+            </div>
+          </header>
+          <ol class="rule-list" id="strategy-rules"></ol>
+        </article>
+        <article class="card">
+          <header class="card-head">
+            <div>
+              <p class="kicker">Parameters &amp; cost model</p>
+              <h3 class="card-title">What was chosen — and what was not</h3>
+            </div>
+          </header>
+          <div id="strategy-params"></div>
+          <p class="kicker kicker-spaced">Excluded after testing</p>
+          <ul class="excluded-list" id="strategy-excluded"></ul>
+        </article>
+      </div>
+
+      <article class="card">
+        <header class="card-head">
+          <div>
+            <p class="kicker">Pattern lab · 7-day forward returns on completed daily candles</p>
+            <h3 class="card-title">Most “patterns” are not an edge</h3>
+          </div>
+        </header>
+        <div class="table-wrap" id="pattern-lab"></div>
+        <p class="fine">Single in-sample event studies, no multiple-testing correction. Rows marked “Used” feed the live strategy; the rest are diagnostics only. A positive historical mean is not a promise of future returns.</p>
+      </article>
+    </section>
+
+    <!-- ============================== PAPER ============================== -->
+    <section id="panel-paper" class="panel" role="tabpanel" aria-labelledby="tab-paper" data-panel="paper" hidden>
+      <header class="section-head section-head-row">
+        <div>
+          <p class="kicker">Forward test · no real orders</p>
+          <h2 class="section-title">Paper desk on Hyperliquid public data</h2>
+          <p class="section-lede">A persistent $10 paper account follows the exact daily signal. It marks to the Hyperliquid mid price, charges modeled all-in costs, applies hourly funding, and respects the $10 minimum order value. No wallet, no keys, no real money.</p>
+        </div>
+        <div class="button-row paper-controls" aria-label="Paper trading controls">
+          <button type="button" class="btn btn-primary" id="paper-auto" title="Start or pause automatic paper trading">Start auto trading</button>
+          <button type="button" class="btn btn-ghost" id="paper-run" title="Run one paper cycle immediately, whether auto trading is running or paused">Run once now</button>
+          <button type="button" class="btn btn-ghost" id="paper-refresh" title="Clears the market cache and fetches fresh Hyperliquid candles + funding (can take ~20 seconds)">Refresh live data</button>
+          <button type="button" class="btn btn-danger-ghost" id="paper-reset" title="Reset the paper account to $10 flat">Reset account</button>
+        </div>
+      </header>
+
+      <div id="paper-error" class="alert" role="alert" hidden></div>
+      <div id="paper-status" class="status-line" role="status" aria-live="polite"></div>
+      <div class="kpi-grid kpi-grid-paper" id="paper-summary"></div>
+
+      <article class="card activity-card" aria-labelledby="paper-activity-title">
+        <header class="card-head">
+          <div>
+            <p class="kicker">Activity log</p>
+            <h3 class="card-title" id="paper-activity-title">What the paper engine is doing</h3>
+          </div>
+          <div class="activity-meta" id="paper-activity-meta"></div>
+        </header>
+        <ol class="activity-log" id="paper-activity" aria-live="off"></ol>
+      </article>
+
+      <div class="grid grid-equity-side">
+        <article class="card chart-card">
+          <header class="card-head">
+            <div>
+              <p class="kicker">Paper equity curve</p>
+              <h3 class="card-title">A $10 account, marked over time</h3>
+            </div>
+            <div class="chart-legend" id="paper-equity-legend"></div>
+          </header>
+          <div id="paper-equity" class="chart"></div>
+          <p class="fine">One point per paper cycle. The paper account started when this workspace was built; it is a forward check, not a second backtest.</p>
+        </article>
+        <aside class="card" id="paper-position-card"></aside>
+      </div>
+
+      <div class="grid grid-2">
+        <article class="card">
+          <header class="card-head">
+            <div>
+              <p class="kicker">Ledger</p>
+              <h3 class="card-title">Trades</h3>
+            </div>
+          </header>
+          <div class="table-wrap" id="paper-trades"></div>
+        </article>
+        <article class="card">
+          <header class="card-head">
+            <div>
+              <p class="kicker">Minimum order &amp; drift</p>
+              <h3 class="card-title">Orders the account was too small to place</h3>
+            </div>
+          </header>
+          <div class="table-wrap" id="paper-skipped"></div>
+        </article>
+      </div>
+
+      <article class="card prose-card" id="paper-how"></article>
+    </section>
+
+    <!-- ============================== LIVE ============================== -->
+    <section id="panel-live" class="panel" role="tabpanel" aria-labelledby="tab-live" data-panel="live" hidden>
+      <header class="section-head">
+        <div>
+          <p class="kicker">Real money is deliberately hard to reach</p>
+          <h2 class="section-title">Live execution is locked in this dashboard</h2>
+          <p class="section-lede">This local web server has no live-order endpoint and never reads or receives API keys. Live orders exist only behind a separate CLI command with four environment gates and a second terminal-session confirmation.</p>
+        </div>
+      </header>
+
+      <div class="grid grid-live">
+        <article class="card gate-card" id="live-gates"></article>
+        <article class="card prose-card" id="live-steps"></article>
+      </div>
+
+      <div class="grid grid-2">
+        <article class="card prose-card" id="risk-facts"></article>
+        <article class="card prose-card" id="kill-switch"></article>
+      </div>
+
+      <article class="card prose-card" id="disclosures"></article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <p class="footer-brand">QuantDesk <em>Aegis</em> <span>v1.0</span></p>
+        <p class="footer-note">An evidence-first research tool, not a financial adviser. Perpetual futures are high-risk and can lose more than the margin posted. Run on testnet first; only risk money you can afford to lose entirely.</p>
+      </div>
+      <div class="footer-meta">
+        <p>Research data: Binance USD-M BTCUSDT (Vision), 2020-01-01 → 2026-11-30.<br />Live data &amp; paper venue: Hyperliquid public API.<br />Server binds 127.0.0.1 only. No analytics. No keys in the browser.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
