@@ -142,6 +142,12 @@ def build_report(
     market = st.get("latest_market") if isinstance(st.get("latest_market"), dict) else {}
     equity = _num(st.get("equity"), 0.0) or 0.0
     start_eq = _num(st.get("starting_equity"), 0.0) or 0.0
+    mark_ms = _num(st.get("last_mark_ms"))
+    mark_time = (
+        datetime.fromtimestamp(mark_ms / 1000.0, tz=timezone.utc).isoformat()
+        if mark_ms is not None
+        else None
+    )
     account = {
         "mode": "paper",
         "venue": st.get("venue") or "Hyperliquid public data",
@@ -155,6 +161,7 @@ def build_report(
         "units": _num(st.get("units"), 0.0),
         "position_notional": st.get("position_notional"),
         "mark": st.get("mark"),
+        "mark_time": mark_time,
         "fees_paid": round(_num(st.get("fees_paid"), 0.0) or 0.0, 5),
         "funding_paid": round(_num(st.get("funding_paid"), 0.0) or 0.0, 5),
         "created_at": st.get("created_at"),
@@ -399,7 +406,7 @@ def render_html(report: dict[str, Any]) -> str:
   <div class="kpi primary"><p class="k">Paper equity</p><p class="v">{_esc(_usd(acc.get("equity")))}</p><p class="s">Started {_esc(_usd(acc.get("starting_equity")))} - simulated only, no real funds</p></div>
   <div class="kpi"><p class="k">Total return</p><p class="v {ret_cls}">{_esc(_pct(net_ret))}</p><p class="s">{_esc(_usd(acc.get("pnl"), 2, True))} vs starting equity</p></div>
   <div class="kpi"><p class="k">Position</p><p class="v">{_esc(side)} {_esc(_weight(acc.get("position_weight")))}</p><p class="s">{_esc(_usd(acc.get("position_notional")))} notional at mark</p></div>
-  <div class="kpi"><p class="k">BTC mark (Hyperliquid)</p><p class="v">{_esc(_usd(mark))}</p><p class="s">Snapshot {_esc(_fmt_dt(report.get("generated_at"), "%H:%M UTC"))}; updated every 15 min</p></div>
+  <div class="kpi"><p class="k">BTC mark (Hyperliquid)</p><p class="v">{_esc(_usd(mark))}</p><p class="s">Snapshot {_esc(_fmt_dt(acc.get("mark_time") or report.get("generated_at"), "%H:%M UTC"))}; updated every 15 min</p></div>
   <div class="kpi"><p class="k">Strategy signal</p><p class="v"><span class="badge {stance_cls}">{_esc(stance)}</span></p><p class="s">Target {_esc(_weight(sig.get("weight")))} for {_esc(sig.get("for_date") or acc.get("last_target_date") or "-")}</p></div>
 </section>"""
         signal_rows = [
