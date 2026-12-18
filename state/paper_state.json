@@ -5,12 +5,12 @@
   "network": "mainnet",
   "coin": "BTC",
   "created_at": "2026-12-18T12:43:22.764824+00:00",
-  "updated_at": "2026-12-18T12:44:45.116185+00:00",
+  "updated_at": "2026-12-18T12:48:06.916596+00:00",
   "starting_equity": 100.0,
   "equity": 100.0,
   "units": 0.0,
-  "last_mark": 44461.5,
-  "last_mark_ms": 1797597878802,
+  "last_mark": 44483.5,
+  "last_mark_ms": 1797598082648,
   "last_funding_ms": 1797597802764,
   "fees_paid": 0.0,
   "funding_paid": 0.0,
@@ -20,9 +20,9 @@
   "halted": false,
   "history": [
     {
-      "t": 1797597878802,
+      "t": 1797598082648,
       "equity": 100.0,
-      "price": 44461.5,
+      "price": 44483.5,
       "units": 0.0,
       "weight": 0.0
     }
@@ -2598,11 +2598,11 @@
   "latest_market": {
     "network": "mainnet",
     "coin": "BTC",
-    "fetched_at": "2026-12-18T12:44:38.802000+00:00",
-    "fetched_at_ms": 1797597878802,
-    "mark": 44461.5,
-    "bid": 44461.0,
-    "ask": 44462.0,
+    "fetched_at": "2026-12-18T12:48:02.648000+00:00",
+    "fetched_at_ms": 1797598082648,
+    "mark": 44483.5,
+    "bid": 44483.0,
+    "ask": 44484.0,
     "spread_bps": 0.22,
     "last_completed_daily_close": 44828.0,
     "last_completed_daily_date": "2026-12-17",
@@ -3876,8 +3876,8 @@
     ]
   },
   "last_cycle": {
-    "at": "2026-12-18T12:44:38.802000+00:00",
-    "at_ms": 1797597878802,
+    "at": "2026-12-18T12:48:02.648000+00:00",
+    "at_ms": 1797598082648,
     "ok": true,
     "network": "mainnet",
     "funding_charged": 0.0,

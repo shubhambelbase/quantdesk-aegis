@@ -1,8 +1,8 @@
 {
   "ok": true,
-  "generated_at": "2026-12-18T12:44:46.034336+00:00",
+  "generated_at": "2026-12-18T12:48:08.186016+00:00",
   "repo": "shubhambelbase/quantdesk-aegis",
-  "run_url": "https://github.com/shubhambelbase/quantdesk-aegis/actions/runs/50297865474",
+  "run_url": "https://github.com/shubhambelbase/quantdesk-aegis/actions/runs/50298397672",
   "account": {
     "mode": "paper",
     "venue": "Hyperliquid public data",
@@ -15,18 +15,18 @@
     "position_weight": 0.0,
     "units": 0.0,
     "position_notional": 0.0,
-    "mark": 44461.5,
+    "mark": 44483.5,
     "fees_paid": 0.0,
     "funding_paid": 0.0,
     "created_at": "2026-12-18T12:43:22.764824+00:00",
-    "updated_at": "2026-12-18T12:44:45.116185+00:00",
+    "updated_at": "2026-12-18T12:48:06.916596+00:00",
     "last_target_date": "2026-12-18",
     "last_signal_date": "2026-12-17",
     "target_weight": 0.0,
     "halted": false,
     "last_cycle": {
-      "at": "2026-12-18T12:44:38.802000+00:00",
-      "at_ms": 1797597878802,
+      "at": "2026-12-18T12:48:02.648000+00:00",
+      "at_ms": 1797598082648,
       "ok": true,
       "network": "mainnet",
       "funding_charged": 0.0,
@@ -55,16 +55,16 @@
     "rationale": "Downtrend is active but funding is not crowded enough to justify a short. Stay flat and preserve capital."
   },
   "market": {
-    "fetched_at_ms": 1797597878802,
+    "fetched_at_ms": 1797598082648,
     "funding_latest_hourly": 8.02e-06,
     "funding_annualized_latest": 0.0703,
     "spread_bps": 0.22
   },
   "history": [
     {
-      "t": 1797597878802,
+      "t": 1797598082648,
       "equity": 100.0,
-      "price": 44461.5,
+      "price": 44483.5,
       "units": 0.0,
       "weight": 0.0
     }
@@ -73,6 +73,74 @@
   "trades": [],
   "skipped": [],
   "activity": [
+    {
+      "at": "2026-12-18T12:48:06.932701+00:00",
+      "at_ms": 1797598086932,
+      "level": "info",
+      "event": "cycle_done",
+      "message": "Cycle #1 complete in 4.28s - no trade needed. Equity $100.00, FLAT +0.00x at mark $44,483.50. Next automatic check in ~15 min.",
+      "data": {
+        "duration_s": 4.28,
+        "executed": false,
+        "equity": 100.0,
+        "position_side": "FLAT"
+      }
+    },
+    {
+      "at": "2026-12-18T12:48:06.932617+00:00",
+      "at_ms": 1797598086932,
+      "level": "info",
+      "event": "no_trade",
+      "message": "No trade: target date 2026-12-18 was already evaluated on an earlier cycle today. The strategy evaluates once per UTC day and only rebalances when the target changes.",
+      "data": {
+        "target_date": "2026-12-18",
+        "already_processed": true
+      }
+    },
+    {
+      "at": "2026-12-18T12:48:06.932539+00:00",
+      "at_ms": 1797598086932,
+      "level": "info",
+      "event": "funding",
+      "message": "Funding: $0.0000 - account is flat, so no funding is charged or received."
+    },
+    {
+      "at": "2026-12-18T12:48:06.932456+00:00",
+      "at_ms": 1797598086932,
+      "level": "info",
+      "event": "signal_reason",
+      "message": "Why FLAT: Downtrend is active but funding is not crowded enough to justify a short. Stay flat and preserve capital."
+    },
+    {
+      "at": "2026-12-18T12:48:06.932329+00:00",
+      "at_ms": 1797598086932,
+      "level": "info",
+      "event": "signal",
+      "message": "Checked signal from completed daily candle 2026-12-17 (for 2026-12-18): FLAT, target +0.00x. Close $44,828.00 vs SMA100 $71,720.56; EMA10 $46,547.49 vs EMA30 $53,390.62; 7d funding percentile 46.3% (short gate >= 80%); vol scale 0.90x; RSI14 30.1.",
+      "data": {
+        "as_of": "2026-12-17",
+        "stance": "FLAT",
+        "target_weight": 0.0
+      }
+    },
+    {
+      "at": "2026-12-18T12:48:06.883133+00:00",
+      "at_ms": 1797598086883,
+      "level": "info",
+      "event": "market_check",
+      "message": "Market check: fetched fresh Hyperliquid public data - BTC mid $44,483.50, bid $44,483.00, ask $44,484.00 (captured 2026-12-18T12:48:02.648000+00:00).",
+      "data": {
+        "mark": 44483.5,
+        "source": "network"
+      }
+    },
+    {
+      "at": "2026-12-18T12:48:02.648584+00:00",
+      "at_ms": 1797598082648,
+      "level": "info",
+      "event": "cycle_start",
+      "message": "Cycle #1 started - automatic cycle."
+    },
     {
       "at": "2026-12-18T12:44:45.126760+00:00",
       "at_ms": 1797597885126,
@@ -210,5 +278,5 @@
       "message": "Cycle #1 started - automatic cycle."
     }
   ],
-  "activity_total": 14
+  "activity_total": 21
 }
