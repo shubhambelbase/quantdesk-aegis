@@ -4,14 +4,14 @@
   "venue": "Hyperliquid public data",
   "network": "mainnet",
   "coin": "BTC",
-  "created_at": "2026-12-18T12:43:22.764824+00:00",
-  "updated_at": "2026-12-18T12:48:06.916596+00:00",
+  "created_at": "2026-12-18T12:50:04.284457+00:00",
+  "updated_at": "2026-12-18T12:50:10.380600+00:00",
   "starting_equity": 100.0,
   "equity": 100.0,
   "units": 0.0,
-  "last_mark": 44483.5,
-  "last_mark_ms": 1797598082648,
-  "last_funding_ms": 1797597802764,
+  "last_mark": 44403.5,
+  "last_mark_ms": 1797598204284,
+  "last_funding_ms": 1797598204284,
   "fees_paid": 0.0,
   "funding_paid": 0.0,
   "last_target_date": "2026-12-18",
@@ -20,9 +20,9 @@
   "halted": false,
   "history": [
     {
-      "t": 1797598082648,
+      "t": 1797598204284,
       "equity": 100.0,
-      "price": 44483.5,
+      "price": 44403.5,
       "units": 0.0,
       "weight": 0.0
     }
@@ -2598,12 +2598,12 @@
   "latest_market": {
     "network": "mainnet",
     "coin": "BTC",
-    "fetched_at": "2026-12-18T12:48:02.648000+00:00",
-    "fetched_at_ms": 1797598082648,
-    "mark": 44483.5,
-    "bid": 44483.0,
-    "ask": 44484.0,
-    "spread_bps": 0.22,
+    "fetched_at": "2026-12-18T12:50:04.284000+00:00",
+    "fetched_at_ms": 1797598204284,
+    "mark": 44403.5,
+    "bid": 44403.0,
+    "ask": 44404.0,
+    "spread_bps": 0.23,
     "last_completed_daily_close": 44828.0,
     "last_completed_daily_date": "2026-12-17",
     "daily_candles": 500,
@@ -3876,14 +3876,14 @@
     ]
   },
   "last_cycle": {
-    "at": "2026-12-18T12:48:02.648000+00:00",
-    "at_ms": 1797598082648,
+    "at": "2026-12-18T12:50:04.284000+00:00",
+    "at_ms": 1797598204284,
     "ok": true,
     "network": "mainnet",
     "funding_charged": 0.0,
     "execution": {
       "executed": false,
-      "already_processed": true,
+      "reason": "No position to close.",
       "target_date": "2026-12-18"
     },
     "target_date": "2026-12-18"
