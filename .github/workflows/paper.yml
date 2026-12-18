@@ -66,8 +66,8 @@ jobs:
       - name: Run one paper cycle
         id: cycle
         env:
-          STARTING_EQUITY: ${{ inputs.starting_equity || '100' }}
-          RESET_ACCOUNT: ${{ inputs.reset || 'false' }}
+          STARTING_EQUITY: ${{ github.event.inputs.starting_equity || '100' }}
+          RESET_ACCOUNT: ${{ github.event.inputs.reset || 'false' }}
         run: |
           set -euo pipefail
           args=(--network mainnet --state-dir runtime --starting-equity "$STARTING_EQUITY" --activity-max 8000)
