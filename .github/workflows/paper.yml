@@ -7,7 +7,9 @@ name: Paper trading (real prices, no real orders)
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    # Offset from the top of the hour: GitHub's scheduler is busiest at :00 and
+    # commonly delays or drops :00/:15/:30/:45 runs under load.
+    - cron: "4,19,34,49 * * * *"
   workflow_dispatch:
     inputs:
       reset:
