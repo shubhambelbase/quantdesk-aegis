@@ -1,0 +1,13 @@
+name: Scheduler probe (temporary)
+
+on:
+  schedule:
+    - cron: "2-59/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe
+        run: echo "scheduler probe fired at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
