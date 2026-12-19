@@ -18,6 +18,7 @@ venv/
 runtime/
 .wrangler/
 polymarket-worker/.wrangler/
+nepse-api/
 
 # Static report build output (published to the paper-state branch only)
 site/
