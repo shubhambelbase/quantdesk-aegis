@@ -419,6 +419,8 @@ def test_standalone_cycle_100_start_pause_and_static_report(monkeypatch, tmp_pat
     assert "No exchange account, no wallet, no private keys and no real orders" in html
     assert "<svg" in html and "owner/repo" in html
     assert "https://example.test/actions/runs/1" in html
+    assert 'data-view="simple"' in html and 'data-view="pro"' in html
+    assert 'data-set-mode="simple"' in html and 'data-set-mode="pro"' in html
     md = summary_markdown(rep)
     assert "PAPER ONLY" in md and "$100.00" in md
 
