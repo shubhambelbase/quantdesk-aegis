@@ -8,6 +8,7 @@
  */
 
 import { renderDashboardHtml } from "./html.js";
+import { evaluateUpDownTrade, takerFeePerShare, takerFeeRateForTimeframe } from "./quant.js";
 
 const GAMMA_BASE = "https://gamma-api.polymarket.com";
 const CLOB_BASE = "https://clob.polymarket.com";
@@ -116,6 +117,23 @@ async function ensureSchema(db) {
       message TEXT NOT NULL
     )`),
   ]);
+
+  // Safe idempotent migrations for quant columns (preserves all existing rows).
+  const alters = [
+    "ALTER TABLE positions ADD COLUMN fee_usd REAL DEFAULT 0",
+    "ALTER TABLE positions ADD COLUMN edge_raw REAL",
+    "ALTER TABLE positions ADD COLUMN kl_growth REAL",
+    "ALTER TABLE positions ADD COLUMN p_blend REAL",
+    "ALTER TABLE positions ADD COLUMN strike_price REAL",
+    "ALTER TABLE snapshots ADD COLUMN quant_json TEXT",
+  ];
+  for (const sql of alters) {
+    try {
+      await db.prepare(sql).run();
+    } catch {
+      // Column already exists.
+    }
+  }
 }
 
 async function getOrInitAccount(db) {
@@ -319,9 +337,16 @@ function ema(values, period) {
   return out;
 }
 
-async function fetchBtcMomentumSignal() {
+function timeframeWindowMs(tf) {
+  if (tf === "5m") return 5 * 60 * 1000;
+  if (tf === "15m") return 15 * 60 * 1000;
+  if (tf === "1h") return 60 * 60 * 1000;
+  return 24 * 60 * 60 * 1000;
+}
+
+async function fetchBtcMarketState(activeMarket = null) {
   const now = Date.now();
-  const startTime = now - 16 * 3600 * 1000;
+  const startTime = now - 24 * 3600 * 1000;
   const candles = await fetchJson(
     HL_INFO_URL,
     {
@@ -338,60 +363,73 @@ async function fetchBtcMomentumSignal() {
   if (!Array.isArray(candles) || candles.length < 20) {
     return {
       btcPrice: null,
+      strikePrice: null,
+      realizedVol: 0.5,
+      momentumBias: 0,
       direction: "SKIP",
       spreadPct: 0,
       emaFast: null,
       emaSlow: null,
-      reason: "Not enough recent BTC candles to evaluate momentum.",
+      reason: "Not enough recent BTC candles to evaluate option fair value.",
     };
   }
 
-  // Use completed candles only (exclude the still-forming latest candle).
   const completed = candles.slice(0, -1);
   const closes = completed.map((c) => toNum(c?.c)).filter((n) => n != null);
-  const livePrice = toNum(candles[candles.length - 1]?.c, closes[closes.length - 1]);
+  const latestCandle = candles[candles.length - 1];
+  const livePrice = toNum(latestCandle?.c, closes[closes.length - 1]);
+
+  // Estimate realized annualized volatility from 15m log returns (365.25 * 96 bars/yr).
+  const logRets = [];
+  for (let i = 1; i < closes.length; i++) {
+    if (closes[i - 1] > 0 && closes[i] > 0) {
+      logRets.push(Math.log(closes[i] / closes[i - 1]));
+    }
+  }
+  const meanRet = logRets.reduce((s, v) => s + v, 0) / Math.max(1, logRets.length);
+  const varRet =
+    logRets.reduce((s, v) => s + (v - meanRet) * (v - meanRet), 0) /
+    Math.max(1, logRets.length - 1);
+  const barsPerYear = 365.25 * 96;
+  const rawVol = Math.sqrt(Math.max(0, varRet) * barsPerYear);
+  const realizedVol = Math.max(0.15, Math.min(2.0, rawVol || 0.5));
+
+  // Estimate window open strike K from the candle closest to market start time.
+  let strikePrice = toNum(latestCandle?.o, livePrice);
+  if (activeMarket?.endMs != null) {
+    const winStartMs = activeMarket.endMs - timeframeWindowMs(activeMarket.timeframe);
+    let bestCandle = null;
+    let bestDiff = Infinity;
+    for (const c of candles) {
+      const tOpen = toNum(c?.t);
+      if (tOpen == null) continue;
+      const diff = Math.abs(tOpen - winStartMs);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestCandle = c;
+      }
+    }
+    if (bestCandle && toNum(bestCandle.o) != null) {
+      strikePrice = toNum(bestCandle.o);
+    }
+  }
+
   const emaFast = ema(closes, 5);
   const emaSlow = ema(closes, 15);
+  const spreadPct = emaFast && emaSlow ? ((emaFast - emaSlow) / emaSlow) * 100 : 0;
+  // Small bounded log-odds tilt (max +-0.10) from short-term momentum.
+  const momentumBias = Math.max(-0.10, Math.min(0.10, spreadPct * 0.25));
 
-  if (!emaFast || !emaSlow || closes.length < 15) {
-    return {
-      btcPrice: livePrice,
-      direction: "SKIP",
-      spreadPct: 0,
-      emaFast,
-      emaSlow,
-      reason: "Insufficient completed candle history.",
-    };
-  }
-
-  const spreadPct = ((emaFast - emaSlow) / emaSlow) * 100;
-  if (spreadPct >= 0.08) {
-    return {
-      btcPrice: livePrice,
-      direction: "Up",
-      spreadPct,
-      emaFast,
-      emaSlow,
-      reason: `Short-term BTC momentum is rising (fast avg ${spreadPct.toFixed(2)}% above slow avg).`,
-    };
-  }
-  if (spreadPct <= -0.08) {
-    return {
-      btcPrice: livePrice,
-      direction: "Down",
-      spreadPct,
-      emaFast,
-      emaSlow,
-      reason: `Short-term BTC momentum is falling (fast avg ${spreadPct.toFixed(2)}% below slow avg).`,
-    };
-  }
   return {
     btcPrice: livePrice,
-    direction: "SKIP",
+    strikePrice,
+    realizedVol,
+    momentumBias,
+    direction: spreadPct >= 0.08 ? "Up" : spreadPct <= -0.08 ? "Down" : "SKIP",
     spreadPct,
     emaFast,
     emaSlow,
-    reason: `BTC is moving sideways (trend gap ${spreadPct.toFixed(2)}%, needs at least 0.08%).`,
+    reason: `Realized vol ${(realizedVol * 100).toFixed(1)}%/yr, spot $${livePrice?.toLocaleString("en-US") || "-"} vs est. strike $${strikePrice?.toLocaleString("en-US") || "-"}.`,
   };
 }
 
@@ -489,13 +527,12 @@ async function runPaperCycle(env, trigger = "cron") {
   try {
     await settleOpenPositions(db, account);
 
-    const [btc, activeMarket] = await Promise.all([
-      fetchBtcMomentumSignal(),
-      discoverActiveBtcMarket(),
-    ]);
+    const activeMarket = await discoverActiveBtcMarket();
+    const btc = await fetchBtcMarketState(activeMarket);
 
     let upQuote = { bid: null, ask: null, mid: null };
     let downQuote = { bid: null, ask: null, mid: null };
+    let quant = null;
 
     if (activeMarket) {
       [upQuote, downQuote] = await Promise.all([
@@ -504,6 +541,12 @@ async function runPaperCycle(env, trigger = "cron") {
       ]);
     }
 
+    const openAggBefore = await db
+      .prepare("SELECT COALESCE(SUM(stake_usd), 0) AS open_cost FROM positions WHERE status = 'OPEN'")
+      .first();
+    const openExposure = Number(openAggBefore?.open_cost || 0);
+    const equityBefore = Number(account.cash) + openExposure;
+
     let action = "no_trade";
     let note = "";
 
@@ -511,6 +554,36 @@ async function runPaperCycle(env, trigger = "cron") {
       note = "No active BTC Up/Down market found right now.";
       await logActivity(db, "info", "market_check", note);
     } else {
+      const minsLeft =
+        activeMarket.endMs != null ? Math.max(0, (activeMarket.endMs - Date.now()) / 60000) : 15;
+
+      quant = evaluateUpDownTrade({
+        timeframe: activeMarket.timeframe,
+        minsLeft,
+        spot: btc.btcPrice || 0,
+        strike: btc.strikePrice || btc.btcPrice || 0,
+        realizedVol: btc.realizedVol || 0.5,
+        upAsk: upQuote.ask,
+        upBid: upQuote.bid,
+        upMid: upQuote.mid,
+        downAsk: downQuote.ask,
+        downBid: downQuote.bid,
+        downMid: downQuote.mid,
+        equity: equityBefore,
+        cash: Number(account.cash),
+        openExposure,
+        momentumBias: btc.momentumBias || 0,
+      });
+
+      if (quant.dutch?.buyArb) {
+        await logActivity(
+          db,
+          "warn",
+          "dutch_arb",
+          `Dutch book gap spotted on ${activeMarket.slug}: fee-adjusted buy edge +${(quant.dutch.buyEdge * 100).toFixed(2)}¢.`
+        );
+      }
+
       const existing = await db
         .prepare("SELECT id, outcome, status FROM positions WHERE market_slug = ?")
         .bind(activeMarket.slug)
@@ -520,59 +593,59 @@ async function runPaperCycle(env, trigger = "cron") {
       const downTxt = downQuote.mid != null ? `${(downQuote.mid * 100).toFixed(0)}¢` : "-";
 
       if (existing) {
-        note = `Already tracked ${activeMarket.slug} (${existing.outcome}, ${existing.status}). Odds: Up ${upTxt} / Down ${downTxt}.`;
+        note = `Already tracked ${activeMarket.slug} (${existing.outcome}, ${existing.status}). Odds: Up ${upTxt} / Down ${downTxt} | Shin Up ${(quant.pMktUp * 100).toFixed(1)}%, Blend Up ${(quant.pBlendUp * 100).toFixed(1)}%.`;
         await logActivity(db, "info", "market_check", note);
-      } else if (btc.direction === "SKIP") {
-        note = `Skipping ${activeMarket.slug} (${activeMarket.timeframe}). ${btc.reason} Odds: Up ${upTxt} / Down ${downTxt}.`;
+      } else if (quant.decision === "SKIP") {
+        note = `Skipping ${activeMarket.slug} (${activeMarket.timeframe}): ${quant.skipReason} Shin Up ${(quant.pMktUp * 100).toFixed(1)}% vs Digital ${(quant.pDigitalUp * 100).toFixed(1)}% (Blend ${(quant.pBlendUp * 100).toFixed(1)}%).`;
         await logActivity(db, "info", "skip", note);
       } else {
-        const chosenQuote = btc.direction === "Up" ? upQuote : downQuote;
-        const chosenToken = btc.direction === "Up" ? activeMarket.upToken : activeMarket.downToken;
-        const entryPrice = chosenQuote.ask ?? chosenQuote.mid;
-        const stake = Number(account.stake_usd || STAKE_USD);
+        const chosen = quant.best;
+        const chosenToken = chosen.outcome === "Up" ? activeMarket.upToken : activeMarket.downToken;
+        const entryAsk = chosen.entryAsk;
+        const feePerShare = takerFeePerShare(entryAsk, quant.feeRate);
+        const effCost = Math.min(0.99, entryAsk + feePerShare);
+        const stake = quant.stakeUsd;
+        const shares = stake / effCost;
+        const feeUsd = shares * feePerShare;
+        const newCash = Number(account.cash) - stake;
+        const reason = `Quant edge +${(chosen.rawEdge * 100).toFixed(1)}¢ > hurdle ${(chosen.hurdle * 100).toFixed(1)}¢ (fee ${(feePerShare * 100).toFixed(2)}¢ + half-spread). Blend ${(chosen.pFinal * 100).toFixed(1)}% vs ask ${(entryAsk * 100).toFixed(1)}¢. Quarter-Kelly $${stake.toFixed(2)}, KL ${chosen.klGrowth.toFixed(4)}.`;
 
-        if (entryPrice == null || entryPrice < MIN_ENTRY_PRICE || entryPrice > MAX_ENTRY_PRICE) {
-          note = `Skipped ${activeMarket.slug}: ${btc.direction} price ${entryPrice == null ? "missing" : (entryPrice * 100).toFixed(0) + "¢"} is outside safe range (15¢-85¢).`;
-          await logActivity(db, "warn", "skip", note);
-        } else if (Number(account.cash) < stake) {
-          note = `Skipped ${activeMarket.slug}: cash $${Number(account.cash).toFixed(2)} is below $${stake.toFixed(2)} bet size.`;
-          await logActivity(db, "warn", "skip", note);
-        } else {
-          const shares = stake / entryPrice;
-          const newCash = Number(account.cash) - stake;
+        await db.batch([
+          db
+            .prepare(
+              `INSERT INTO positions
+               (market_slug, condition_id, question, timeframe, token_id, outcome, entry_price, shares, stake_usd, fee_usd, edge_raw, kl_growth, p_blend, strike_price, entry_time, end_time, status, btc_price_entry, reason)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'OPEN', ?, ?)`
+            )
+            .bind(
+              activeMarket.slug,
+              activeMarket.conditionId,
+              activeMarket.question,
+              activeMarket.timeframe,
+              chosenToken,
+              chosen.outcome,
+              entryAsk,
+              shares,
+              stake,
+              feeUsd,
+              chosen.rawEdge,
+              chosen.klGrowth,
+              chosen.pFinal,
+              btc.strikePrice,
+              now,
+              activeMarket.endTime,
+              btc.btcPrice,
+              reason
+            ),
+          db
+            .prepare("UPDATE account SET cash = ?, updated_at = ? WHERE id = 1")
+            .bind(newCash, now),
+        ]);
 
-          await db.batch([
-            db
-              .prepare(
-                `INSERT INTO positions
-                 (market_slug, condition_id, question, timeframe, token_id, outcome, entry_price, shares, stake_usd, entry_time, end_time, status, btc_price_entry, reason)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'OPEN', ?, ?)`
-              )
-              .bind(
-                activeMarket.slug,
-                activeMarket.conditionId,
-                activeMarket.question,
-                activeMarket.timeframe,
-                chosenToken,
-                btc.direction,
-                entryPrice,
-                shares,
-                stake,
-                now,
-                activeMarket.endTime,
-                btc.btcPrice,
-                btc.reason
-              ),
-            db
-              .prepare("UPDATE account SET cash = ?, updated_at = ? WHERE id = 1")
-              .bind(newCash, now),
-          ]);
-
-          account.cash = newCash;
-          action = "opened";
-          note = `Paper bet: ${btc.direction.toUpperCase()} $${stake.toFixed(2)} on ${activeMarket.slug} (${activeMarket.timeframe}) at ${(entryPrice * 100).toFixed(1)}¢ (${shares.toFixed(2)} shares). ${btc.reason}`;
-          await logActivity(db, "trade", "open_bet", note);
-        }
+        account.cash = newCash;
+        action = "opened";
+        note = `Paper bet (quant): ${chosen.outcome.toUpperCase()} $${stake.toFixed(2)} on ${activeMarket.slug} at ${(entryAsk * 100).toFixed(1)}¢ (${shares.toFixed(2)} shares, fee $${feeUsd.toFixed(3)}). ${reason}`;
+        await logActivity(db, "trade", "open_bet", note);
       }
     }
 
@@ -583,10 +656,38 @@ async function runPaperCycle(env, trigger = "cron") {
     const openValue = Number(openAgg?.open_cost || 0);
     const equity = Number(account.cash) + openValue;
 
+    const quantSummary = quant
+      ? {
+          feeRate: quant.feeRate,
+          shinZ: quant.shin?.z ?? null,
+          overround: quant.shin?.overround ?? null,
+          pMktUp: quant.pMktUp,
+          pDigitalUp: quant.pDigitalUp,
+          pModelUp: quant.pModelUp,
+          pBlendUp: quant.pBlendUp,
+          realizedVol: quant.realizedVol,
+          impliedVol: quant.impliedVol,
+          strikePrice: btc.strikePrice,
+          distFromStrikePct: quant.distFromStrikePct,
+          gammaDanger: quant.gammaDanger,
+          minsLeft: quant.minsLeft,
+          bestSide: quant.best?.outcome ?? null,
+          bestRawEdge: quant.best?.rawEdge ?? null,
+          bestHurdle: quant.best?.hurdle ?? null,
+          bestFee: quant.best?.fee ?? null,
+          bestKelly: quant.best?.quarterKelly ?? null,
+          bestKl: quant.best?.klGrowth ?? null,
+          dutchBuyArb: quant.dutch?.buyArb ?? false,
+          dutchBuyEdge: quant.dutch?.buyEdge ?? null,
+          decision: quant.decision,
+          skipReason: quant.skipReason || "",
+        }
+      : null;
+
     await db
       .prepare(
-        `INSERT INTO snapshots (ts, equity, cash, open_value, btc_price, active_slug, up_price, down_price)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+        `INSERT INTO snapshots (ts, equity, cash, open_value, btc_price, active_slug, up_price, down_price, quant_json)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .bind(
         now,
@@ -596,7 +697,8 @@ async function runPaperCycle(env, trigger = "cron") {
         btc.btcPrice,
         activeMarket ? activeMarket.slug : null,
         upQuote.mid,
-        downQuote.mid
+        downQuote.mid,
+        quantSummary ? JSON.stringify(quantSummary) : null
       )
       .run();
 
@@ -620,6 +722,7 @@ async function runPaperCycle(env, trigger = "cron") {
       cash: Number(account.cash),
       openValue,
       btc,
+      quant: quantSummary,
       activeMarket: activeMarket
         ? { ...activeMarket, upQuote, downQuote }
         : null,
@@ -700,6 +803,7 @@ async function loadDashboardState(db) {
           down_price: latestSnap.down_price,
         }
       : null,
+    latest_quant: latestSnap?.quant_json ? safeJsonParse(latestSnap.quant_json, null) : null,
     open_positions: openPositions,
     settled_positions: settledPositions,
     snapshots,

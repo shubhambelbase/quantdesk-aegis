@@ -311,6 +311,7 @@ export function renderDashboardHtml(state) {
   const acc = state.account;
   const stats = state.stats;
   const mkt = state.latest_market || {};
+  const q = state.latest_quant || null;
   const openRows = state.open_positions || [];
   const settledRows = state.settled_positions || [];
   const activity = state.activity || [];
@@ -335,8 +336,30 @@ export function renderDashboardHtml(state) {
   const simpleExplain = hasOpen
     ? `Currently holding a $${Number(activeBet.stake_usd).toFixed(2)} simulated bet on Bitcoin going ${activeBet.outcome} (${activeBet.timeframe} market, entered at ${cents(activeBet.entry_price)}).`
     : mkt.active_slug
-    ? `Watching ${mkt.active_slug}. Live Polymarket odds: Up ${cents(mkt.up_price)} / Down ${cents(mkt.down_price)}. Waiting for a clear short-term trend before placing a $${acc.stake_usd.toFixed(2)} bet.`
+    ? `Watching ${mkt.active_slug}. Live Polymarket odds: Up ${cents(mkt.up_price)} / Down ${cents(mkt.down_price)}. Only enters when its fair-value estimate beats the fee and spread.`
     : "Waiting for the next active Polymarket Bitcoin Up/Down market check (runs every 5 minutes automatically).";
+
+  const quantPanelHtml = q
+    ? `<article class="panel">
+      <div class="panel-head"><h2>Quant engine (Shin, Digital Option, Kelly, Fees)</h2><div class="panel-note">sections 01-19 &middot; rate ${esc((Number(q.feeRate || 0.05) * 100).toFixed(0))}% parabola</div></div>
+      <div class="cols" style="margin-bottom:0">
+        <dl class="rows">
+          <div class="row"><dt>Shin fair Up probability (02)</dt><dd>${esc(pct(q.pMktUp, 1, false))} (z=${esc(Number(q.shinZ || 0).toFixed(3))}, sum=${esc(Number(q.overround || 1).toFixed(3))})</dd></div>
+          <div class="row"><dt>Digital option fair Up (05)</dt><dd>${esc(pct(q.pDigitalUp, 1, false))}</dd></div>
+          <div class="row"><dt>Log-odds blend Up (03, w=0.30)</dt><dd>${esc(pct(q.pBlendUp, 1, false))}</dd></div>
+          <div class="row"><dt>Realized vs implied vol (05)</dt><dd>${esc(pct(q.realizedVol, 1, false))} vs ${q.impliedVol != null ? esc(pct(q.impliedVol, 1, false)) : "-"}</dd></div>
+          <div class="row"><dt>Est. strike / time left (06)</dt><dd>${esc(usd(q.strikePrice))} / ${esc(Number(q.minsLeft || 0).toFixed(1))}m ${q.gammaDanger ? "(GAMMA GUARD)" : "(OK)"}</dd></div>
+        </dl>
+        <dl class="rows">
+          <div class="row"><dt>Best side &amp; raw edge</dt><dd>${esc(q.bestSide || "-")} (${esc(((Number(q.bestRawEdge || 0)) * 100).toFixed(2))}¢)</dd></div>
+          <div class="row"><dt>Fee + half-spread hurdle (11)</dt><dd>${esc(((Number(q.bestHurdle || 0)) * 100).toFixed(2))}¢ (fee ${esc(((Number(q.bestFee || 0)) * 100).toFixed(2))}¢)</dd></div>
+          <div class="row"><dt>Quarter-Kelly stake (18)</dt><dd>${esc(pct(q.bestKelly, 2, false))} of equity (KL ${esc(Number(q.bestKl || 0).toFixed(4))})</dd></div>
+          <div class="row"><dt>Dutch book gap (10)</dt><dd>${q.dutchBuyArb ? "ARB " : ""}${q.dutchBuyEdge != null ? esc(((Number(q.dutchBuyEdge)) * 100).toFixed(2)) + "¢" : "-"}</dd></div>
+          <div class="row"><dt>Last quant decision</dt><dd>${esc(q.decision || "SKIP")}</dd></div>
+        </dl>
+      </div>
+    </article>`
+    : "";
 
   const errorBanner = acc.last_error
     ? `<div class="error-bar" role="alert"><strong>Latest check error:</strong> ${esc(acc.last_error)}</div>`
@@ -386,7 +409,7 @@ export function renderDashboardHtml(state) {
     <section class="simple-hero" aria-label="Simple summary">
       <div class="simple-status-line">
         <span class="badge ${statusCls}">${esc(statusLabel)}</span>
-        <span class="muted">Play money only &middot; $${esc(acc.stake_usd.toFixed(2))} per round</span>
+        <span class="muted">Play money only &middot; auto-sized by quant rules</span>
       </div>
       <h1 class="simple-balance">${esc(usd(acc.equity))}<span class="simple-delta ${retCls}">${esc(usd(acc.pnl, 2, true))} (${esc(pct(acc.total_return))})</span></h1>
       <p class="simple-sub">Started with ${esc(usd(acc.starting_equity))}. Checks Polymarket automatically every 5 minutes and settles wins and losses automatically.</p>
@@ -460,8 +483,10 @@ export function renderDashboardHtml(state) {
       ${chartHtml}
     </article>
 
+    ${quantPanelHtml}
+
     <article class="panel">
-      <div class="panel-head"><h2>Open positions (${openRows.length})</h2><div class="panel-note">stake $${esc(acc.stake_usd.toFixed(2))}/round &middot; safe odds 15¢-85¢</div></div>
+      <div class="panel-head"><h2>Open positions (${openRows.length})</h2><div class="panel-note">quarter-Kelly &middot; max 10%/round &middot; 20% BTC cap</div></div>
       ${renderOpenTable(openRows, false)}
     </article>
 
