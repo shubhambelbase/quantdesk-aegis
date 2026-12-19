@@ -178,11 +178,13 @@ function renderSettledTable(rows, simple = false) {
           <td class="mono">${esc(fmtDt(r.settled_at))}</td>
           <td><span class="trade-action ${cls}">${won ? "Won" : "Lost"}</span></td>
           <td>Bet ${esc(r.outcome)} (was ${esc(r.winning_outcome || "-")})</td>
+          <td class="mono">${esc(usd(r.stake_usd))}</td>
           <td class="mono ${pnlCls}">${esc(usd(r.pnl_usd, 2, true))}</td>
+          <td class="mono">${esc(usd(r.payout_usd))}</td>
         </tr>`;
       })
       .join("");
-    return `<div class="table-wrap"><table><thead><tr><th>When</th><th>Result</th><th>Pick</th><th>Profit / loss</th></tr></thead><tbody>${body}</tbody></table></div>`;
+    return `<div class="table-wrap"><table><thead><tr><th>When</th><th>Result</th><th>Pick</th><th>Put in</th><th>Profit / loss</th><th>Total back</th></tr></thead><tbody>${body}</tbody></table></div>`;
   }
   const body = rows
     .map((r) => {
@@ -195,12 +197,13 @@ function renderSettledTable(rows, simple = false) {
         <td>${esc(r.outcome)} / ${esc(r.winning_outcome || "-")}</td>
         <td><span class="trade-action ${cls}">${won ? "WIN" : "LOSS"}</span></td>
         <td class="mono">${esc(cents(r.entry_price))}</td>
-        <td class="mono">${esc(usd(r.payout_usd))}</td>
+        <td class="mono">${esc(usd(r.stake_usd))}</td>
         <td class="mono ${pnlCls}">${esc(usd(r.pnl_usd, 2, true))}</td>
+        <td class="mono">${esc(usd(r.payout_usd))}</td>
       </tr>`;
     })
     .join("");
-  return `<div class="table-wrap"><table><thead><tr><th>Settled</th><th>Market</th><th>Bet / Result</th><th>Outcome</th><th>Entry</th><th>Payout</th><th>P&amp;L</th></tr></thead><tbody>${body}</tbody></table></div>`;
+  return `<div class="table-wrap"><table><thead><tr><th>Settled</th><th>Market</th><th>Bet / Result</th><th>Outcome</th><th>Entry</th><th>Put in</th><th>Profit / loss</th><th>Total back</th></tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
 function renderActivity(entries) {
