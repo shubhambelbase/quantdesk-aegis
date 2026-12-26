@@ -1,8 +1,8 @@
 {
   "ok": true,
-  "generated_at": "2026-12-26T00:29:14.333634+00:00",
+  "generated_at": "2026-12-26T06:27:23.796336+00:00",
   "repo": "shubhambelbase/quantdesk-aegis",
-  "run_url": "https://github.com/shubhambelbase/quantdesk-aegis/actions/runs/51870909247",
+  "run_url": "https://github.com/shubhambelbase/quantdesk-aegis/actions/runs/51909094199",
   "account": {
     "mode": "paper",
     "venue": "Hyperliquid public data",
@@ -15,25 +15,25 @@
     "position_weight": 0.0,
     "units": 0.0,
     "position_notional": 0.0,
-    "mark": 49751.5,
-    "mark_time": "2026-12-26T00:29:06.142000+00:00",
+    "mark": 48917.5,
+    "mark_time": "2026-12-26T06:27:19.363000+00:00",
     "fees_paid": 0.0,
     "funding_paid": 0.0,
     "created_at": "2026-12-18T12:50:04.284457+00:00",
-    "updated_at": "2026-12-26T00:29:13.244549+00:00",
+    "updated_at": "2026-12-26T06:27:22.949385+00:00",
     "last_target_date": "2026-12-26",
     "last_signal_date": "2026-12-25",
     "target_weight": 0.0,
     "halted": false,
     "last_cycle": {
-      "at": "2026-12-26T00:29:06.142000+00:00",
-      "at_ms": 1798244946142,
+      "at": "2026-12-26T06:27:19.363000+00:00",
+      "at_ms": 1798266439363,
       "ok": true,
       "network": "mainnet",
       "funding_charged": 0.0,
       "execution": {
         "executed": false,
-        "reason": "No position to close.",
+        "already_processed": true,
         "target_date": "2026-12-26"
       },
       "target_date": "2026-12-26"
@@ -56,16 +56,16 @@
     "rationale": "Downtrend is active but funding is not crowded enough to justify a short. Stay flat and preserve capital."
   },
   "market": {
-    "fetched_at_ms": 1798244946142,
-    "funding_latest_hourly": 1.25e-05,
-    "funding_annualized_latest": 0.1096,
+    "fetched_at_ms": 1798266439363,
+    "funding_latest_hourly": 3.85e-06,
+    "funding_annualized_latest": 0.0338,
     "spread_bps": 0.2
   },
   "history": [
     {
-      "t": 1798244946142,
+      "t": 1798266439363,
       "equity": 100.0,
-      "price": 49751.5,
+      "price": 48917.5,
       "units": 0.0,
       "weight": 0.0
     }
@@ -74,6 +74,74 @@
   "trades": [],
   "skipped": [],
   "activity": [
+    {
+      "at": "2026-12-26T06:27:22.961275+00:00",
+      "at_ms": 1798266442961,
+      "level": "info",
+      "event": "cycle_done",
+      "message": "Cycle #1 complete in 3.6s - no trade needed. Equity $100.00, FLAT +0.00x at mark $48,917.50. Next automatic check in ~15 min.",
+      "data": {
+        "duration_s": 3.6,
+        "executed": false,
+        "equity": 100.0,
+        "position_side": "FLAT"
+      }
+    },
+    {
+      "at": "2026-12-26T06:27:22.961236+00:00",
+      "at_ms": 1798266442961,
+      "level": "info",
+      "event": "no_trade",
+      "message": "No trade: target date 2026-12-26 was already evaluated on an earlier cycle today. The strategy evaluates once per UTC day and only rebalances when the target changes.",
+      "data": {
+        "target_date": "2026-12-26",
+        "already_processed": true
+      }
+    },
+    {
+      "at": "2026-12-26T06:27:22.961205+00:00",
+      "at_ms": 1798266442961,
+      "level": "info",
+      "event": "funding",
+      "message": "Funding: $0.0000 - account is flat, so no funding is charged or received."
+    },
+    {
+      "at": "2026-12-26T06:27:22.961162+00:00",
+      "at_ms": 1798266442961,
+      "level": "info",
+      "event": "signal_reason",
+      "message": "Why FLAT: Downtrend is active but funding is not crowded enough to justify a short. Stay flat and preserve capital."
+    },
+    {
+      "at": "2026-12-26T06:27:22.961046+00:00",
+      "at_ms": 1798266442961,
+      "level": "info",
+      "event": "signal",
+      "message": "Checked signal from completed daily candle 2026-12-25 (for 2026-12-26): FLAT, target +0.00x. Close $49,879.00 vs SMA100 $69,344.22; EMA10 $47,614.50 vs EMA30 $50,950.29; 7d funding percentile 74.2% (short gate >= 80%); vol scale 0.84x; RSI14 49.1.",
+      "data": {
+        "as_of": "2026-12-25",
+        "stance": "FLAT",
+        "target_weight": 0.0
+      }
+    },
+    {
+      "at": "2026-12-26T06:27:22.921344+00:00",
+      "at_ms": 1798266442921,
+      "level": "info",
+      "event": "market_check",
+      "message": "Market check: fetched fresh Hyperliquid public data - BTC mid $48,917.50, bid $48,917.00, ask $48,918.00 (captured 2026-12-26T06:27:19.363000+00:00).",
+      "data": {
+        "mark": 48917.5,
+        "source": "network"
+      }
+    },
+    {
+      "at": "2026-12-26T06:27:19.363805+00:00",
+      "at_ms": 1798266439363,
+      "level": "info",
+      "event": "cycle_start",
+      "message": "Cycle #1 started - automatic cycle."
+    },
     {
       "at": "2026-12-26T00:29:13.267745+00:00",
       "at_ms": 1798244953267,
@@ -1170,74 +1238,6 @@
       "message": "Cycle #1 complete in 5.8s - no change. Equity $100.00, FLAT +0.00x at mark $45,553.50. Next automatic check in ~15 min.",
       "data": {
         "duration_s": 5.8,
-        "executed": false,
-        "equity": 100.0,
-        "position_side": "FLAT"
-      }
-    },
-    {
-      "at": "2026-12-22T03:20:43.447417+00:00",
-      "at_ms": 1797909643447,
-      "level": "info",
-      "event": "no_trade",
-      "message": "No trade for target date 2026-12-22: No position to close.",
-      "data": {
-        "target_date": "2026-12-22",
-        "reason": "No position to close."
-      }
-    },
-    {
-      "at": "2026-12-22T03:20:43.447357+00:00",
-      "at_ms": 1797909643447,
-      "level": "info",
-      "event": "funding",
-      "message": "Funding: $0.0000 - account is flat, so no funding is charged or received."
-    },
-    {
-      "at": "2026-12-22T03:20:43.447298+00:00",
-      "at_ms": 1797909643447,
-      "level": "info",
-      "event": "signal_reason",
-      "message": "Why FLAT: Downtrend is active but funding is not crowded enough to justify a short. Stay flat and preserve capital."
-    },
-    {
-      "at": "2026-12-22T03:20:43.447107+00:00",
-      "at_ms": 1797909643447,
-      "level": "info",
-      "event": "signal",
-      "message": "Checked signal from completed daily candle 2026-12-21 (for 2026-12-22): FLAT, target +0.00x. Close $45,024.00 vs SMA100 $70,470.46; EMA10 $46,231.60 vs EMA30 $51,667.66; 7d funding percentile 55.9% (short gate >= 80%); vol scale 0.89x; RSI14 33.8.",
-      "data": {
-        "as_of": "2026-12-21",
-        "stance": "FLAT",
-        "target_weight": 0.0
-      }
-    },
-    {
-      "at": "2026-12-22T03:20:43.402187+00:00",
-      "at_ms": 1797909643402,
-      "level": "info",
-      "event": "market_check",
-      "message": "Market check: fetched fresh Hyperliquid public data - BTC mid $45,553.50, bid $45,553.00, ask $45,554.00 (captured 2026-12-22T03:20:37.650000+00:00).",
-      "data": {
-        "mark": 45553.5,
-        "source": "network"
-      }
-    },
-    {
-      "at": "2026-12-22T03:20:37.650187+00:00",
-      "at_ms": 1797909637650,
-      "level": "info",
-      "event": "cycle_start",
-      "message": "Cycle #1 started - automatic cycle."
-    },
-    {
-      "at": "2026-12-21T22:15:19.816194+00:00",
-      "at_ms": 1797891319816,
-      "level": "info",
-      "event": "cycle_done",
-      "message": "Cycle #1 complete in 4.39s - no trade needed. Equity $100.00, FLAT +0.00x at mark $44,948.50. Next automatic check in ~15 min.",
-      "data": {
-        "duration_s": 4.39,
         "executed": false,
         "equity": 100.0,
         "position_side": "FLAT"
