@@ -1,65 +1,65 @@
 {
   "ok": true,
-  "generated_at": "2026-12-30T20:55:04.268789+00:00",
+  "generated_at": "2026-12-31T01:30:14.062157+00:00",
   "repo": "shubhambelbase/quantdesk-aegis",
-  "run_url": "https://github.com/shubhambelbase/quantdesk-aegis/actions/runs/52838033053",
+  "run_url": "https://github.com/shubhambelbase/quantdesk-aegis/actions/runs/52878975827",
   "account": {
     "mode": "paper",
     "venue": "Hyperliquid public data",
     "network": "mainnet",
     "starting_equity": 100.0,
-    "equity": 100.5788,
-    "pnl": 0.5788,
-    "total_return": 0.005788,
+    "equity": 97.8085,
+    "pnl": -2.1915,
+    "total_return": -0.021915,
     "position_side": "SHORT",
-    "position_weight": -0.4167,
+    "position_weight": -0.4569,
     "units": -0.000868224022226535,
-    "position_notional": -41.9148,
-    "mark": 48276.5,
-    "mark_time": "2026-12-30T20:54:55.076000+00:00",
+    "position_notional": -44.6879,
+    "mark": 51470.5,
+    "mark_time": "2026-12-31T01:30:07.031000+00:00",
     "fees_paid": 0.02763,
-    "funding_paid": -0.02128,
+    "funding_paid": -0.02408,
     "created_at": "2026-12-18T12:50:04.284457+00:00",
-    "updated_at": "2026-12-30T20:55:03.426039+00:00",
-    "last_target_date": "2026-12-30",
-    "last_signal_date": "2026-12-29",
+    "updated_at": "2026-12-31T01:30:13.188408+00:00",
+    "last_target_date": "2026-12-31",
+    "last_signal_date": "2026-12-30",
     "target_weight": -0.425,
     "halted": false,
     "last_cycle": {
-      "at": "2026-12-30T20:54:55.076000+00:00",
-      "at_ms": 1798664095076,
+      "at": "2026-12-31T01:30:07.031000+00:00",
+      "at_ms": 1798680607031,
       "ok": true,
       "network": "mainnet",
-      "funding_charged": -0.003144,
+      "funding_charged": -0.002793,
       "execution": {
         "executed": false,
-        "already_processed": true,
-        "target_date": "2026-12-30"
+        "reason": "Rebalance skipped: $3.69 is below the threshold (exchange minimum order is $10).",
+        "target_date": "2026-12-31"
       },
-      "target_date": "2026-12-30"
+      "target_date": "2026-12-31"
     }
   },
   "signal": {
-    "as_of": "2026-12-29",
-    "for_date": "2026-12-30",
+    "as_of": "2026-12-30",
+    "for_date": "2026-12-31",
     "stance": "SHORT",
-    "weight": -0.4246,
-    "price": 48062.0,
-    "ema_fast": 48274.62,
-    "ema_slow": 50465.88,
-    "sma_trend": 68102.6,
-    "rsi14": 44.1,
-    "rv": 0.7065,
-    "scale": 0.8493,
-    "funding_pct": 0.86,
+    "weight": -0.4192,
+    "price": 49992.0,
+    "ema_fast": 48586.87,
+    "ema_slow": 50435.3,
+    "sma_trend": 67735.9,
+    "rsi14": 50.4,
+    "rv": 0.7157,
+    "scale": 0.8384,
+    "funding_pct": 0.862,
     "funding_7d": 0.00195,
-    "rationale": "Confirmed downtrend plus crowded-long funding (percentile >= 80%). Tactical short at 50% of the long risk budget, scaled to 0.85x."
+    "rationale": "Confirmed downtrend plus crowded-long funding (percentile >= 80%). Tactical short at 50% of the long risk budget, scaled to 0.84x."
   },
   "market": {
-    "fetched_at_ms": 1798664095076,
+    "fetched_at_ms": 1798680607031,
     "funding_latest_hourly": 1.25e-05,
     "funding_annualized_latest": 0.1096,
-    "spread_bps": 0.21
+    "spread_bps": 0.19
   },
   "history": [
     {
@@ -117,9 +117,16 @@
       "price": 48276.5,
       "units": -0.00086822,
       "weight": -0.4167
+    },
+    {
+      "t": 1798680607031,
+      "equity": 97.8085,
+      "price": 51470.5,
+      "units": -0.00086822,
+      "weight": -0.4569
     }
   ],
-  "history_total": 8,
+  "history_total": 9,
   "trades": [
     {
       "time": "2026-12-29T03:29:13.157000+00:00",
@@ -136,6 +143,14 @@
   ],
   "skipped": [
     {
+      "time": "2026-12-31T01:30:07.031000+00:00",
+      "target_date": "2026-12-31",
+      "target_weight": -0.4192,
+      "reason": "Rebalance skipped: $3.69 is below the threshold (exchange minimum order is $10).",
+      "requested_delta_notional": 3.6866,
+      "price": 51470.5
+    },
+    {
       "time": "2026-12-30T00:07:30.048000+00:00",
       "target_date": "2026-12-30",
       "target_weight": -0.4246,
@@ -145,6 +160,77 @@
     }
   ],
   "activity": [
+    {
+      "at": "2026-12-31T01:30:13.202812+00:00",
+      "at_ms": 1798680613202,
+      "level": "info",
+      "event": "cycle_done",
+      "message": "Cycle #1 complete in 6.17s - order skipped. Equity $97.81, SHORT -0.46x at mark $51,470.50. Next automatic check in ~15 min.",
+      "data": {
+        "duration_s": 6.17,
+        "executed": false,
+        "equity": 97.8085272367628,
+        "position_side": "SHORT"
+      }
+    },
+    {
+      "at": "2026-12-31T01:30:13.202723+00:00",
+      "at_ms": 1798680613202,
+      "level": "warn",
+      "event": "no_trade",
+      "message": "No trade for target date 2026-12-31: Rebalance skipped: $3.69 is below the threshold (exchange minimum order is $10).",
+      "data": {
+        "target_date": "2026-12-31",
+        "reason": "Rebalance skipped: $3.69 is below the threshold (exchange minimum order is $10)."
+      }
+    },
+    {
+      "at": "2026-12-31T01:30:13.202637+00:00",
+      "at_ms": 1798680613202,
+      "level": "info",
+      "event": "funding",
+      "message": "Funding applied to the held position: $0.0028 received.",
+      "data": {
+        "charged": -0.002793
+      }
+    },
+    {
+      "at": "2026-12-31T01:30:13.202554+00:00",
+      "at_ms": 1798680613202,
+      "level": "info",
+      "event": "signal_reason",
+      "message": "Why SHORT: Confirmed downtrend plus crowded-long funding (percentile >= 80%). Tactical short at 50% of the long risk budget, scaled to 0.84x."
+    },
+    {
+      "at": "2026-12-31T01:30:13.202423+00:00",
+      "at_ms": 1798680613202,
+      "level": "info",
+      "event": "signal",
+      "message": "Checked signal from completed daily candle 2026-12-30 (for 2026-12-31): SHORT, target -0.42x. Close $49,992.00 vs SMA100 $67,735.90; EMA10 $48,586.87 vs EMA30 $50,435.30; 7d funding percentile 86.2% (short gate >= 80%); vol scale 0.84x; RSI14 50.4.",
+      "data": {
+        "as_of": "2026-12-30",
+        "stance": "SHORT",
+        "target_weight": -0.4192
+      }
+    },
+    {
+      "at": "2026-12-31T01:30:13.152436+00:00",
+      "at_ms": 1798680613152,
+      "level": "info",
+      "event": "market_check",
+      "message": "Market check: fetched fresh Hyperliquid public data - BTC mid $51,470.50, bid $51,470.00, ask $51,471.00 (captured 2026-12-31T01:30:07.031000+00:00).",
+      "data": {
+        "mark": 51470.5,
+        "source": "network"
+      }
+    },
+    {
+      "at": "2026-12-31T01:30:07.031468+00:00",
+      "at_ms": 1798680607031,
+      "level": "info",
+      "event": "cycle_start",
+      "message": "Cycle #1 started - automatic cycle."
+    },
     {
       "at": "2026-12-30T20:55:03.449617+00:00",
       "at_ms": 1798664103449,
@@ -1264,74 +1350,6 @@
       "message": "Cycle #1 complete in 7.7s - no trade needed. Equity $100.00, FLAT +0.00x at mark $49,654.50. Next automatic check in ~15 min.",
       "data": {
         "duration_s": 7.7,
-        "executed": false,
-        "equity": 100.0,
-        "position_side": "FLAT"
-      }
-    },
-    {
-      "at": "2026-12-26T18:25:53.260294+00:00",
-      "at_ms": 1798309553260,
-      "level": "info",
-      "event": "no_trade",
-      "message": "No trade: target date 2026-12-26 was already evaluated on an earlier cycle today. The strategy evaluates once per UTC day and only rebalances when the target changes.",
-      "data": {
-        "target_date": "2026-12-26",
-        "already_processed": true
-      }
-    },
-    {
-      "at": "2026-12-26T18:25:53.260206+00:00",
-      "at_ms": 1798309553260,
-      "level": "info",
-      "event": "funding",
-      "message": "Funding: $0.0000 - account is flat, so no funding is charged or received."
-    },
-    {
-      "at": "2026-12-26T18:25:53.260084+00:00",
-      "at_ms": 1798309553260,
-      "level": "info",
-      "event": "signal_reason",
-      "message": "Why FLAT: Downtrend is active but funding is not crowded enough to justify a short. Stay flat and preserve capital."
-    },
-    {
-      "at": "2026-12-26T18:25:53.259837+00:00",
-      "at_ms": 1798309553259,
-      "level": "info",
-      "event": "signal",
-      "message": "Checked signal from completed daily candle 2026-12-25 (for 2026-12-26): FLAT, target +0.00x. Close $49,879.00 vs SMA100 $69,344.22; EMA10 $47,614.50 vs EMA30 $50,950.29; 7d funding percentile 74.2% (short gate >= 80%); vol scale 0.84x; RSI14 49.1.",
-      "data": {
-        "as_of": "2026-12-25",
-        "stance": "FLAT",
-        "target_weight": 0.0
-      }
-    },
-    {
-      "at": "2026-12-26T18:25:53.180321+00:00",
-      "at_ms": 1798309553180,
-      "level": "info",
-      "event": "market_check",
-      "message": "Market check: fetched fresh Hyperliquid public data - BTC mid $49,654.50, bid $49,654.00, ask $49,655.00 (captured 2026-12-26T18:25:45.558000+00:00).",
-      "data": {
-        "mark": 49654.5,
-        "source": "network"
-      }
-    },
-    {
-      "at": "2026-12-26T18:25:45.558669+00:00",
-      "at_ms": 1798309545558,
-      "level": "info",
-      "event": "cycle_start",
-      "message": "Cycle #1 started - automatic cycle."
-    },
-    {
-      "at": "2026-12-26T13:36:43.905306+00:00",
-      "at_ms": 1798292203905,
-      "level": "info",
-      "event": "cycle_done",
-      "message": "Cycle #1 complete in 4.44s - no trade needed. Equity $100.00, FLAT +0.00x at mark $49,382.50. Next automatic check in ~15 min.",
-      "data": {
-        "duration_s": 4.44,
         "executed": false,
         "equity": 100.0,
         "position_side": "FLAT"
